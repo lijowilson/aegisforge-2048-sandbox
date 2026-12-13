@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Game checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify game assets, JS syntax, and Grid/Tile smoke test
+        run: |
+          test -f index.html
+          test -f LICENSE.txt
+          for f in js/*.js; do
+            node --check "$f"
+          done
+          node -e '
+            const fs = require("fs");
+            const vm = require("vm");
+            const ctx = {};
+            vm.createContext(ctx);
+            vm.runInContext(fs.readFileSync("js/tile.js", "utf8"), ctx);
+            vm.runInContext(fs.readFileSync("js/grid.js", "utf8"), ctx);
+            vm.runInContext(`
+              var g = new Grid(4);
+              if (g.availableCells().length !== 16) throw new Error("expected 16 cells");
+              var t = new Tile({x: 0, y: 0}, 2);
+              g.insertTile(t);
+              if (g.availableCells().length !== 15) throw new Error("expected 15 cells");
+              g.removeTile(t);
+              if (g.availableCells().length !== 16) throw new Error("expected 16 cells after remove");
+            `, ctx);
+          '
