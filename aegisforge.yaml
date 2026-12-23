@@ -1,0 +1,18 @@
+version: 1
+commands:
+  allow:
+    - ["test", "-s", "style/main.css"]
+    - ["test", "-s", "style/main.scss"]
+    - ["node", "--check", "js/game_manager.js"]
+  max_timeout_seconds: 30
+  max_output_bytes: 10000
+test_commands:
+  - ["test", "-s", "style/main.css"]
+  - ["test", "-s", "style/main.scss"]
+  - ["node", "--check", "js/game_manager.js"]
+allowed_paths: ["style/main.css", "style/main.scss"]
+protected_paths: [".github/**", "aegisforge.yaml"]
+limits:
+  max_files: 2
+  max_changed_lines: 500
+  max_file_bytes: 131072
