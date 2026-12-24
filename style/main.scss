@@ -9,15 +9,15 @@ $tile-border-radius: 3px;
 
 $mobile-threshold: $field-width + 20px;
 
-$text-color: #776E65;
-$bright-text-color: #f9f6f2;
+$text-color: #2c3e50;
+$bright-text-color: #d5f5d5;
 
-$tile-color: #eee4da;
-$tile-gold-color: #edc22e;
+$tile-color: #e8f5e9;
+$tile-gold-color: #a8e6cf;
 $tile-gold-glow-color: lighten($tile-gold-color, 15%);
 
 $game-container-margin-top: 40px;
-$game-container-background: #bbada0;
+$game-container-background: #a5d6a7;
 
 $transition-speed: 100ms;
 
@@ -25,7 +25,7 @@ html, body {
   margin: 0;
   padding: 0;
 
-  background: #faf8ef;
+  background: #e8f5e9;
   color: $text-color;
   font-family: "Clear Sans", "Helvetica Neue", Arial, sans-serif;
   font-size: 18px;
@@ -338,10 +338,10 @@ hr {
   // Colors for all 11 states, false = no special color
   $special-colors: false false, // 2
                    false false, // 4
-                   #f78e48 true, // 8
-                   #fc5e2e true, // 16
-                   #ff3333 true, // 32
-                   #ff0000 true, // 64
+                   #a8e6cf true, // 8
+                   #81c784 true, // 16
+                   #66bb6a true, // 32
+                   #4caf50 true, // 64
                    false true, // 128
                    false true, // 256
                    false true, // 512
@@ -404,7 +404,7 @@ hr {
   // Super tiles (above 2048)
   &.tile-super .tile-inner {
     color: $bright-text-color;
-    background: mix(#333, $tile-gold-color, 95%);
+    background: mix(#2c3e50, $tile-gold-color, 95%);
 
     font-size: 30px;
 
