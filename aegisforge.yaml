@@ -5,13 +5,20 @@ commands:
     - ["test", "-s", "style/main.scss"]
     - ["node", "--check", "js/game_manager.js"]
     - ["node", "--check", "js/keyboard_input_manager.js"]
+    - ["node", "--test", "--experimental-test-coverage", "--test-reporter=lcov", "--test-reporter-destination=stdout", "--test-reporter=tap", "--test-reporter-destination=stderr", "tests/unit/*.test.cjs"]
+    - ["node", "--test", "--test-reporter=tap", "tests/integration/*.test.cjs"]
   max_timeout_seconds: 30
-  max_output_bytes: 10000
+  max_output_bytes: 100000
 test_commands:
   - ["test", "-s", "style/main.css"]
   - ["test", "-s", "style/main.scss"]
   - ["node", "--check", "js/game_manager.js"]
   - ["node", "--check", "js/keyboard_input_manager.js"]
+# Unit reports must cover all executable lines in each changed JS file.
+verification:
+  production_paths: ["js/**/*.js"]
+  unit: ["node", "--test", "--experimental-test-coverage", "--test-reporter=lcov", "--test-reporter-destination=stdout", "--test-reporter=tap", "--test-reporter-destination=stderr", "tests/unit/*.test.cjs"]
+  integration: ["node", "--test", "--test-reporter=tap", "tests/integration/*.test.cjs"]
 # Allow new features without a per-issue list of source files.
 allowed_paths: ["**"]
 protected_paths:
@@ -31,6 +38,6 @@ protected_paths:
   - "**/credentials*"
   - "**/secrets/**"
 limits:
-  max_files: 2
+  max_files: 6
   max_changed_lines: 500
   max_file_bytes: 131072
