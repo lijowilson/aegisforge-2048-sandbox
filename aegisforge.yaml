@@ -4,14 +4,32 @@ commands:
     - ["test", "-s", "style/main.css"]
     - ["test", "-s", "style/main.scss"]
     - ["node", "--check", "js/game_manager.js"]
+    - ["node", "--check", "js/keyboard_input_manager.js"]
   max_timeout_seconds: 30
   max_output_bytes: 10000
 test_commands:
   - ["test", "-s", "style/main.css"]
   - ["test", "-s", "style/main.scss"]
   - ["node", "--check", "js/game_manager.js"]
-allowed_paths: ["style/main.css", "style/main.scss"]
-protected_paths: [".github/**", "aegisforge.yaml"]
+  - ["node", "--check", "js/keyboard_input_manager.js"]
+# Allow new features without a per-issue list of source files.
+allowed_paths: ["**"]
+protected_paths:
+  - ".github/**"
+  - ".git/**"
+  - "aegisforge.yaml"
+  - "**/CODEOWNERS"
+  - "**/.env*"
+  - "**/*.pem"
+  - "**/*.key"
+  - "**/*.p12"
+  - "**/*.pfx"
+  - "**/.npmrc"
+  - "**/.netrc"
+  - "**/.ssh/**"
+  - "**/.aws/**"
+  - "**/credentials*"
+  - "**/secrets/**"
 limits:
   max_files: 2
   max_changed_lines: 500
