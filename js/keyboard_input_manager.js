@@ -59,14 +59,6 @@ KeyboardInputManager.prototype.listen = function () {
       if (mapped !== undefined) {
         event.preventDefault();
         self.emit("move", mapped);
-
-        // Play move sound
-        if (!window.moveSoundInitialized) {
-          window.moveSound = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBQAAAABAAEAr0lOAAIAAAAIAAAAZGF0YXRvcnkAAACBEREAAABkYXRhRGF0YAAAAAB4QkZGAGRlc2NyaXB0aW9uAAEAAAEhIgAAcGFja2FnZSBkYXRhZG9yZSAxo6yHoa2rqXaPHAAC2JhZUp6mhlYXRlZAAAAAF0Qk9mHXN5cy5nb3d5YnJlYWsAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwBLAAYAAAAAAAEAAABkYXRhAAAAAAAxQlRoAAAAAAAJAAAADGF0YSAxLjCxAAAAAAAXAAAAAAAAABxAhIABwAAAAAAEAAAABAAAZZGVmZHVjYWxQYXRoTWFwAAAAAAACAQAAAABwZGVmZHVjYWxQYXRoTWFwAAAAAAACAQAAAABwZGVmZHVjYWxQYXRoTWFw8jAZFgZ2ZXJzaW9uSGFzU3Bob25lAAAAABcCAANiYXNlLWFuY2hvAAAAABcCAARmZXJzaW9uAAAAABcCAARzd2l0Y2AAAAAAABcCAARtaW5zdABTaWduYXRpbWUAAAAABcCAAR4AAAAX3JlYWRQbGFuCgAAAAA=");
-          window.moveSoundInitialized = true;
-        }
-        window.moveSound.currentTime = 0;
-        window.moveSound.play();
       }
     }
 
