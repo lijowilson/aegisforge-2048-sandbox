@@ -39,10 +39,10 @@ module.exports = function browser(pointer = false, game = false) {
       return Promise.resolve();
     }
   }
-  const context = vm.createContext({ document, Audio, navigator: { msPointerEnabled: pointer } });
+  const context = vm.createContext({ btoa, document, Audio, navigator: { msPointerEnabled: pointer } });
   context.window = context;
   const names = ['keyboard_input_manager'];
-  if (game) names.push('tile', 'grid', 'game_manager');
+  if (game) names.push('tile', 'grid', 'sound_manager', 'game_manager');
   for (const name of names) {
     const filename = path.resolve(__dirname, '../js', name + '.js');
     vm.runInContext(fs.readFileSync(filename, 'utf8'), context, { filename });
