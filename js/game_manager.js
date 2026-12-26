@@ -3,6 +3,8 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
   this.inputManager   = new InputManager;
   this.storageManager = new StorageManager;
   this.actuator       = new Actuator;
+  this.soundManager   = (typeof SoundManager !== "undefined")
+    ? new SoundManager : null;
 
   this.startTiles     = 2;
 
@@ -187,7 +189,15 @@ GameManager.prototype.move = function (direction) {
     }
 
     this.actuate();
+
+    this.playMoveSound();
   }
+};
+
+// Play the swish that accompanies a move which actually changed the board
+GameManager.prototype.playMoveSound = function () {
+  if (!this.soundManager) return false;
+  return this.soundManager.playSwish();
 };
 
 // Get the vector representing the chosen direction
