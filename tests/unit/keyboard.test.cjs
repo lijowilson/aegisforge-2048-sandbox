@@ -65,6 +65,46 @@ test('named arrow keys respect modifiers and unrelated keys stay unhandled', () 
   }
 });
 
+function textEntryTargets() {
+  const input = { tagName: 'INPUT' };
+  const textarea = { tagName: 'textarea' };
+  const select = { nodeName: 'SELECT' };
+  const nested = { parentNode: { isContentEditable: true } };
+  const editable = { getAttribute: name => (name === 'contenteditable' ? '' : null) };
+  return [
+    ['input', input],
+    ['textarea', textarea],
+    ['select', select],
+    ['contenteditable descendant', nested],
+    ['contenteditable attribute', editable],
+  ];
+}
+
+for (const [name, target] of textEntryTargets()) {
+  test(`keydown from ${name} leaves default behavior alone and emits nothing`, () => {
+    const { document, context } = browser();
+    const input = new context.KeyboardInputManager();
+    const actions = [];
+    input.on('move', d => actions.push(d));
+    input.on('restart', () => actions.push('restart'));
+    assert.equal(document.send('keydown', { which: 38, target }), false);
+    assert.equal(document.send('keydown', { which: 82, target }), false);
+    assert.deepEqual(actions, []);
+  });
+}
+
+test('keydown already prevented or in IME composition is ignored without default changes', () => {
+  const { document, context } = browser();
+  const input = new context.KeyboardInputManager();
+  const actions = [];
+  input.on('move', d => actions.push(d));
+  input.on('restart', () => actions.push('restart'));
+  assert.equal(document.send('keydown', { which: 38, defaultPrevented: true }), false);
+  assert.equal(document.send('keydown', { which: 38, isComposing: true }), false);
+  assert.equal(document.send('keydown', { which: 82, keyCode: 229 }), false);
+  assert.deepEqual(actions, []);
+});
+
 for (const pointer of [false, true]) {
   test(pointer ? 'pointer direction and threshold' : 'touch direction and threshold', () => {
     const { board, context } = browser(pointer);
