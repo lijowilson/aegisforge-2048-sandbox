@@ -105,6 +105,9 @@ a {
   font-weight: bold;
   text-decoration: underline;
   cursor: pointer; }
+  a:focus {
+    outline: 2px solid #f2b179;
+    outline-offset: 2px; }
 
 strong.important {
   text-transform: uppercase; }

@@ -141,4 +141,13 @@ KeyboardInputManager.prototype.bindButtonPress = function (selector, fn) {
   var button = document.querySelector(selector);
   button.addEventListener("click", fn.bind(this));
   button.addEventListener(this.eventTouchend, fn.bind(this));
+
+  button.addEventListener("keydown", function (event) {
+    if (event.repeat) return;
+    var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
+                    event.shiftKey;
+    if (!modifiers && (event.key === "Enter" || event.key === " ")) {
+      fn.call(this, event);
+    }
+  }.bind(this));
 };
