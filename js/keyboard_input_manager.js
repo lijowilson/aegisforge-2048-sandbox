@@ -49,11 +49,22 @@ KeyboardInputManager.prototype.listen = function () {
     65: 3  // A
   };
 
+  var keyMap = {
+    ArrowUp: 0,    // Up
+    ArrowRight: 1, // Right
+    ArrowDown: 2,  // Down
+    ArrowLeft: 3   // Left
+  };
+
   // Respond to direction keys
   document.addEventListener("keydown", function (event) {
     var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
                     event.shiftKey;
     var mapped    = map[event.which];
+
+    if (mapped === undefined && !event.which) {
+      mapped = keyMap[event.key];
+    }
 
     if (!modifiers) {
       if (mapped !== undefined) {
