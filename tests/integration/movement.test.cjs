@@ -153,6 +153,71 @@ test('a named arrow keydown without a numeric code drives the real move pipeline
   assert.equal(game.grid.cellContent({ x: 0, y: 0 }).value, 4);
 });
 
+test('keys typed in an editable target leave the board, score, moves, saves and sound untouched', () => {
+  const { document, context: app, playback } = browser(false, true);
+  const frames = [];
+  const saves = [];
+  class Display {
+    actuate(grid, state) { frames.push({ score: state.score, moves: state.moves }); }
+    continueGame() {}
+  }
+  class Storage {
+    getGameState() { return null; }
+    getBestScore() { return 0; }
+    setBestScore(score) { this.best = score; }
+    setGameState(state) { saves.push(state); }
+    clearGameState() { this.cleared = true; }
+  }
+  const game = new app.GameManager(4, app.KeyboardInputManager, Display, Storage);
+  game.grid = new app.Grid(4);
+  game.grid.insertTile(new app.Tile({ x: 0, y: 0 }, 2));
+  game.grid.insertTile(new app.Tile({ x: 1, y: 0 }, 2));
+  game.addRandomTile = () => {};
+  const framesBefore = frames.length;
+  const savesBefore = saves.length;
+  const field = { tagName: 'INPUT' };
+  const editable = { parentNode: { isContentEditable: true } };
+
+  // Precondition: the board is untouched before any ignored key arrives.
+  assert.equal(game.grid.cellContent({ x: 0, y: 0 }).value, 2);
+  assert.equal(game.score, 0);
+  assert.equal(game.moves, 0);
+
+  assert.equal(document.send('keydown', { which: 37, target: field }), false);
+  assert.equal(document.send('keydown', { which: 82, target: field }), false);
+  assert.equal(document.send('keydown', { which: 37, target: editable }), false);
+  assert.equal(document.send('keydown', { which: 37, defaultPrevented: true }), false);
+  assert.equal(document.send('keydown', { which: 37, isComposing: true }), false);
+  assert.equal(document.send('keydown', { which: 37, keyCode: 229 }), false);
+
+  // No state was mutated and the browser default was left alone.
+  assert.equal(game.grid.cellContent({ x: 0, y: 0 }).value, 2);
+  assert.equal(game.grid.cellContent({ x: 1, y: 0 }).value, 2);
+  assert.equal(game.score, 0);
+  assert.equal(game.moves, 0);
+  assert.equal(frames.length, framesBefore);
+  assert.equal(saves.length, savesBefore);
+  assert.equal(playback.length, 0, 'Ignored keys must not play a swish');
+
+  // A later real keydown still merges, scores, counts, saves and swishes once.
+  assert.equal(document.send('keydown', { which: 37 }), true);
+  assert.equal(game.grid.cellContent({ x: 0, y: 0 }).value, 4);
+  assert.equal(game.score, 4);
+  assert.equal(game.moves, 1);
+  assert.equal(game.storageManager.best, 4);
+  assert.ok(saves.length > savesBefore, 'A real move persists game state');
+  assert.equal(saves.at(-1).moves, 1);
+  assert.equal(playback.length, 1, 'The real move plays exactly one swish');
+  assert.match(playback[0], /^data:audio\/wav;base64,/);
+  assert.deepEqual(frames.at(-1), { score: 4, moves: 1 });
+
+  // Restart from a non-editable target still resets the game.
+  assert.equal(document.send('keydown', { which: 82 }), true);
+  assert.equal(game.score, 0);
+  assert.equal(game.moves, 0);
+  assert.equal(game.storageManager.cleared, true);
+});
+
 test('keyboard activation of the New Game button triggers GameManager restart exactly once per activation', () => {
   const { document, context: app } = browser(false, true);
   class Display {
