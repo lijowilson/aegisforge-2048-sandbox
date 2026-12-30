@@ -56,6 +56,61 @@ test('direction keys drive actual grid changes and a blocked move has no side ef
   assert.match(playback[playsAfterSecondMove], /^data:audio\/wav;base64,/);
 });
 
+test('moves are counted once per real move and saved across moves', () => {
+  const { document, context: app } = browser(false, true);
+  const states = [];
+  class Display { actuate(grid, state) { states.push(state.moves); } }
+  class Storage {
+    getGameState() { return null; }
+    getBestScore() { return 0; }
+    setBestScore() {}
+    setGameState(state) { this.saved = state; }
+  }
+  const game = new app.GameManager(4, app.KeyboardInputManager, Display, Storage);
+  game.grid = new app.Grid(4);
+  game.grid.insertTile(new app.Tile({ x: 0, y: 0 }, 2));
+  game.grid.insertTile(new app.Tile({ x: 1, y: 0 }, 2));
+  game.addRandomTile = () => {};
+  document.send('keydown', { which: 37 });
+  assert.equal(game.moves, 1);
+  assert.equal(game.storageManager.saved.moves, 1);
+  assert.equal(states.at(-1), 1);
+  const before = game.moves;
+  document.send('keydown', { which: 37 });
+  assert.equal(game.moves, before, 'blocked move does not increment');
+  document.send('keydown', { which: 39, ctrlKey: true });
+  assert.equal(game.moves, before);
+  document.send('keydown', { which: 65 });
+  assert.equal(game.moves, before);
+  assert.equal(game.storageManager.saved.moves, before);
+});
+
+test('reloading a saved game restores moves, including legacy saves', () => {
+  const { document, context: app } = browser(false, true);
+  const frames = [];
+  let stored = null;
+  class Display { actuate(grid, state) { frames.push(state.moves); } }
+  class Storage {
+    getGameState() { return stored; }
+    getBestScore() { return 9; }
+    setBestScore() {}
+    setGameState(state) { stored = state; }
+  }
+  const game = new app.GameManager(4, app.KeyboardInputManager, Display, Storage);
+  assert.equal(game.moves, 0);
+  assert.deepEqual(frames, [0]);
+  stored = game.serialize();
+  stored.moves = 4;
+  const reloaded = new app.GameManager(4, app.KeyboardInputManager, Display, Storage);
+  assert.equal(reloaded.moves, 4);
+  assert.equal(frames.at(-1), 4);
+  delete stored.moves;
+  const legacy = new app.GameManager(4, app.KeyboardInputManager, Display, Storage);
+  assert.equal(legacy.moves, 0);
+  assert.equal(frames.at(-1), 0);
+});
+
+
 test('a named arrow keydown without a numeric code drives the real move pipeline', () => {
   const { document, context: app, playback } = browser(false, true);
   const frames = [];
