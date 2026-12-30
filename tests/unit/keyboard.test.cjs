@@ -23,6 +23,48 @@ test('keyboard maps directions and ignores modifiers and unrelated keys', () => 
   assert.deepEqual(actions, [0,1,2,3,0,1,2,3,0,1,2,3,'restart','restart','restart','continue']);
 });
 
+for (const [key, direction] of [['ArrowUp', 0], ['ArrowRight', 1], ['ArrowDown', 2], ['ArrowLeft', 3]]) {
+  test(`named ${key} moves ${direction} once when no numeric code is present`, () => {
+    for (const which of [undefined, 0]) {
+      const { document, context } = browser();
+      const input = new context.KeyboardInputManager();
+      const moves = [];
+      input.on('move', d => moves.push(d));
+      const event = { key };
+      if (which !== undefined) event.which = which;
+      assert.equal(document.send('keydown', event), true);
+      assert.deepEqual(moves, [direction]);
+    }
+  });
+}
+
+test('numeric which takes precedence over a named arrow key when both are present', () => {
+  const { document, context } = browser();
+  const input = new context.KeyboardInputManager();
+  const moves = [];
+  input.on('move', d => moves.push(d));
+  assert.equal(document.send('keydown', { which: 38, key: 'ArrowLeft' }), true);
+  assert.deepEqual(moves, [0]);
+  assert.equal(document.send('keydown', { which: 65, key: 'ArrowRight' }), true);
+  assert.deepEqual(moves, [0, 3]);
+});
+
+test('named arrow keys respect modifiers and unrelated keys stay unhandled', () => {
+  for (const key of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']) {
+    const { document, context } = browser();
+    const input = new context.KeyboardInputManager();
+    const moves = [];
+    input.on('move', d => moves.push(d));
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+      assert.equal(document.send('keydown', { key, [modifier]: true }), false);
+    }
+    assert.equal(document.send('keydown', { key: 'Enter' }), false);
+    assert.equal(document.send('keydown', { key: 'a' }), false);
+    assert.equal(document.send('keydown', {}), false);
+    assert.deepEqual(moves, []);
+  }
+});
+
 for (const pointer of [false, true]) {
   test(pointer ? 'pointer direction and threshold' : 'touch direction and threshold', () => {
     const { board, context } = browser(pointer);
