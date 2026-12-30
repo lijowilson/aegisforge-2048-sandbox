@@ -55,3 +55,52 @@ test('direction keys drive actual grid changes and a blocked move has no side ef
   assert.equal(playback.length, playsAfterSecondMove + 1, 'A swipe swishes exactly once');
   assert.match(playback[playsAfterSecondMove], /^data:audio\/wav;base64,/);
 });
+
+test('keyboard activation of the New Game button triggers GameManager restart exactly once per activation', () => {
+  const { document, context: app } = browser(false, true);
+  class Display {
+    actuate() {}
+    continueGame() {}
+  }
+  class Storage {
+    getGameState() { return null; }
+    getBestScore() { return 0; }
+    setBestScore() {}
+    setGameState() {}
+    clearGameState() {}
+  }
+
+  // Count restarts by observing a side effect: GameManager.prototype.setup calls grid creation.
+  let setups = 0;
+  const OriginalGrid = app.Grid;
+  app.Grid = function(size) {
+    setups++;
+    return new OriginalGrid(size);
+  };
+
+  const game = new app.GameManager(4, app.KeyboardInputManager, Display, Storage);
+  const initialSetups = setups;
+  assert.ok(initialSetups > 0, 'Game should have initialized at least once');
+
+  const restartButton = document.querySelector('.restart-button');
+
+  // Test Enter
+  restartButton.send('keydown', { key: 'Enter', repeat: false });
+  assert.strictEqual(setups, initialSetups + 1, 'Enter should trigger restart once');
+
+  // Test Space
+  restartButton.send('keydown', { key: ' ', repeat: false });
+  assert.strictEqual(setups, initialSetups + 2, 'Space should trigger restart once');
+
+  // Test R key (via document)
+  document.send('keydown', { which: 82 });
+  assert.strictEqual(setups, initialSetups + 3, 'R key should trigger restart once');
+
+  // Test Repeat suppression
+  restartButton.send('keydown', { key: 'Enter', repeat: true });
+  assert.strictEqual(setups, initialSetups + 3, 'Repeating Enter should NOT trigger restart');
+
+  // Test click
+  restartButton.send('click');
+  assert.strictEqual(setups, initialSetups + 4, 'Click should trigger restart once');
+});
