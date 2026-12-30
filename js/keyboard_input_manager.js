@@ -58,6 +58,8 @@ KeyboardInputManager.prototype.listen = function () {
 
   // Respond to direction keys
   document.addEventListener("keydown", function (event) {
+    if (self.shouldIgnoreKeyEvent(event)) return;
+
     var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
                     event.shiftKey;
     var mapped    = map[event.which];
@@ -136,6 +138,44 @@ KeyboardInputManager.prototype.listen = function () {
       self.emit("move", absDx > absDy ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
     }
   });
+};
+
+// True when the event must not be treated as a game control: already handled by
+// another listener, part of an IME composition, or coming from a text-entry
+// context (input, textarea, select, contenteditable or a descendant of one).
+KeyboardInputManager.prototype.shouldIgnoreKeyEvent = function (event) {
+  if (!event) return false;
+  if (event.defaultPrevented) return true;
+  if (event.isComposing === true || event.keyCode === 229) return true;
+
+  var node = event.target;
+  while (node) {
+    if (this.isTextEntryNode(node)) return true;
+    node = node.parentNode;
+  }
+
+  return false;
+};
+
+KeyboardInputManager.prototype.isTextEntryNode = function (node) {
+  var name = node.tagName || node.nodeName;
+  if (typeof name === "string") {
+    var tag = name.toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+      return true;
+    }
+  }
+
+  if (node.isContentEditable === true) return true;
+
+  if (typeof node.getAttribute === "function") {
+    var editable = node.getAttribute("contenteditable");
+    if (editable === "" || editable === "true" || editable === "plaintext-only") {
+      return true;
+    }
+  }
+
+  return false;
 };
 
 KeyboardInputManager.prototype.restart = function (event) {
