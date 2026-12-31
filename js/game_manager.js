@@ -140,6 +140,10 @@ GameManager.prototype.move = function (direction) {
 
   if (this.isGameTerminated()) return; // Don't do anything if the game's over
 
+  // Reject anything that is not a numeric integer direction code 0-3
+  if (typeof direction !== "number" || Math.floor(direction) !== direction ||
+      direction < 0 || direction > 3) return;
+
   var cell, tile;
 
   var vector     = this.getVector(direction);
