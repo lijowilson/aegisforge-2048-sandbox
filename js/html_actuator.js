@@ -4,6 +4,7 @@ function HTMLActuator() {
   this.bestContainer    = document.querySelector(".best-container");
   this.movesContainer   = document.getElementById("moves-counter");
   this.messageContainer = document.querySelector(".game-message");
+  this.statusContainer  = document.querySelector(".game-status");
 
   this.score = 0;
 }
@@ -137,10 +138,19 @@ HTMLActuator.prototype.message = function (won) {
 
   this.messageContainer.classList.add(type);
   this.messageContainer.getElementsByTagName("p")[0].textContent = message;
+
+  this.announce(message);
+};
+
+HTMLActuator.prototype.announce = function (message) {
+  if (!this.statusContainer) return;
+  this.statusContainer.textContent = message;
 };
 
 HTMLActuator.prototype.clearMessage = function () {
   // IE only takes one value to remove at a time.
   this.messageContainer.classList.remove("game-won");
   this.messageContainer.classList.remove("game-over");
+
+  this.announce("");
 };
