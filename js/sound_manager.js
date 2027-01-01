@@ -115,7 +115,14 @@ SoundManager.prototype.playSwish = function () {
   if (!this.supported()) return false;
 
   if (!this.cache.swish) {
-    this.cache.swish = this.buildSwish().uri;
+    try {
+      this.cache.swish = this.buildSwish().uri;
+    } catch (error) {
+      // Synthesis/encoding failed (e.g. a host service threw); leave the
+      // cache empty so the next request retries instead of staying silent.
+      this.cache.swish = null;
+      return false;
+    }
   }
 
   var audio;

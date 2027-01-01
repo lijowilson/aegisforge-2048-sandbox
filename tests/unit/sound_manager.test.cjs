@@ -70,3 +70,58 @@ test('missing API, rejected playback and throwing audio do not disrupt moves', (
   game.move(3);
   assert.equal(game.score, 4);
 });
+
+
+
+test('generation failure returns false, plays nothing, caches nothing and retries on recovery', () => {
+  const { app, game, playback } = fixture();
+  const sound = game.soundManager;
+  const realBuild = sound.buildSwish.bind(sound);
+  let builds = 0;
+  let failing = true;
+  sound.buildSwish = function () {
+    builds++;
+    if (failing) throw new Error('encoder down');
+    return realBuild();
+  };
+
+  const playBaseline = playback.length;
+  const buildBaseline = builds;
+  assert.equal(game.playMoveSound(), false, 'generation failure reports false');
+  assert.equal(builds - buildBaseline, 1, 'buildSwish was attempted once');
+  assert.equal(playback.length, playBaseline, 'no playback attempted');
+  assert.equal(sound.cache.swish, null, 'failed clip is not cached');
+
+  failing = false;
+  assert.equal(game.playMoveSound(), true, 'retry after recovery succeeds');
+  assert.equal(builds - buildBaseline, 2, 'generation retried on next request');
+  assert.equal(playback.length, playBaseline + 1, 'sound played exactly once');
+  const cached = sound.cache.swish;
+  assert.match(cached, /^data:audio\/wav;base64,/);
+
+  assert.equal(game.playMoveSound(), true, 'later play reuses the clip');
+  assert.equal(builds - buildBaseline, 2, 'no regeneration once cached');
+  assert.equal(playback.length, playBaseline + 2);
+  assert.equal(playback.at(-1), cached, 'reused URI matches cached clip');
+  assert.equal(sound.cache.swish, cached);
+});
+
+test('a failing encode step is tolerated during playSwish and does not escape', () => {
+  const { game, playback } = fixture();
+  const sound = game.soundManager;
+  const realEncode = sound.encodeDataUri.bind(sound);
+  let encodes = 0;
+  sound.encodeDataUri = function (bytes) {
+    encodes++;
+    if (encodes === 1) throw new Error('btoa blew up');
+    return realEncode(bytes);
+  };
+  const playBaseline = playback.length;
+  assert.equal(game.playMoveSound(), false);
+  assert.equal(encodes, 1);
+  assert.equal(playback.length, playBaseline);
+  assert.equal(sound.cache.swish, null);
+  assert.equal(game.playMoveSound(), true);
+  assert.equal(encodes, 2);
+  assert.equal(playback.length, playBaseline + 1);
+});
